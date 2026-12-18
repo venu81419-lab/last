@@ -104,7 +104,7 @@
       color: var(--text-primary);
       font-family: var(--font-sans);
       line-height: 1.65;
-      overflow-x: hidden;
+      overflow-x: clip;
       -webkit-font-smoothing: antialiased;
     }
 
@@ -400,7 +400,8 @@
     .hero-title {
       font-size: clamp(2.35rem, 4.7vw, 3.75rem);
       font-weight: 800;
-      line-height: 1.06;
+      line-height: 1.08;
+      min-height: 3.35em;
       margin-bottom: 1.1rem;
     }
 
@@ -1165,6 +1166,7 @@
       .nav-links.open { display: flex; }
       .mobile-menu-btn { display: inline-flex; }
       .portfolio-grid, .packages-grid, .modal-grid, .form-row, .hero-metrics-strip, .ba-side-grid, .intro-highlights { grid-template-columns: 1fr; }
+      .hero-title { min-height: 4.35em; }
       .section { padding: 4rem 0; }
     }
   </style>
@@ -1807,7 +1809,7 @@
       /* ======================================================================
          3. Hero Typewriter
          ====================================================================== */
-      const phrases = ['motion, retention & story.', 'faceless & client face reels.', 'After Effects & DaVinci color.'];
+      const phrases = ['motion & retention.', 'faceless & face reels.', 'After Effects & Resolve.'];
       const tw = document.getElementById('typewriter-target');
       let p = 0, c = phrases[0].length, del = true;
       function stepType() {
@@ -1815,12 +1817,12 @@
         const cur = phrases[p];
         if (del) {
           c--;
-          tw.textContent = cur.slice(0, c);
+          tw.textContent = cur.slice(0, c) || '\u200B';
           if (c <= 0) { del = false; p = (p + 1) % phrases.length; setTimeout(stepType, 300); return; }
           setTimeout(stepType, 40);
         } else {
           c++;
-          tw.textContent = cur.slice(0, c);
+          tw.textContent = cur.slice(0, c) || '\u200B';
           if (c >= cur.length) { del = true; setTimeout(stepType, 2000); return; }
           setTimeout(stepType, 64);
         }
