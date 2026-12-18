@@ -651,29 +651,169 @@
     }
 
     /* ==========================================================================
-       Marquee Capability Ticker
+       3D Magnetic Software Dock (Replaces Legacy Marquee Ticker)
        ========================================================================== */
-    .ticker-bar {
-      background: var(--cobalt-deep);
-      color: var(--text-primary);
-      border-top: 1px solid var(--cobalt);
-      border-bottom: 1px solid var(--cobalt);
+    .software-dock-band {
+      background: var(--midnight-alt);
+      border-top: 1px solid var(--midnight-border);
+      border-bottom: 1px solid var(--midnight-border);
+      padding: 2.35rem 0;
+      position: relative;
       overflow: hidden;
-      padding: 0.85rem 0;
     }
-    .ticker-track {
+
+    .dock-header-row {
       display: flex;
-      width: max-content;
-      gap: 2.2rem;
-      animation: tickerScroll 28s linear infinite;
-      font-family: var(--font-mono);
-      font-size: 0.8rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.35rem;
     }
-    .ticker-item { display: inline-flex; align-items: center; gap: 0.85rem; white-space: nowrap; }
-    .ticker-sep { color: var(--lime); font-size: 1rem; }
-    @keyframes tickerScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    .dock-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+      perspective: 1100px;
+    }
+
+    .sw-card {
+      position: relative;
+      background: var(--midnight-card);
+      border: 1.5px solid var(--midnight-border);
+      border-radius: var(--radius-md);
+      padding: 1.3rem 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+      transform-style: preserve-3d;
+      transition: transform 240ms var(--ease), border-color 240ms var(--ease), box-shadow 240ms var(--ease);
+      overflow: hidden;
+      --mx: 50%;
+      --my: 50%;
+    }
+
+    .sw-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(280px circle at var(--mx) var(--my), rgba(46, 91, 255, 0.24), rgba(184, 255, 0, 0.08) 45%, transparent 75%);
+      opacity: 0;
+      transition: opacity 260ms var(--ease);
+      pointer-events: none;
+    }
+
+    .sw-card:hover {
+      border-color: var(--lime);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45), 0 0 24px rgba(46, 91, 255, 0.18);
+    }
+    .sw-card:hover::before { opacity: 1; }
+
+    .sw-top {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      transform: translateZ(22px);
+    }
+
+    .sw-logo-box {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
+      transition: transform 280ms var(--ease);
+    }
+    .sw-card:hover .sw-logo-box { transform: scale(1.08) rotate(-3deg); }
+
+    .sw-meta strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 1.08rem;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+    .sw-meta span {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--lime);
+      margin-top: 0.2rem;
+    }
+
+    .sw-desc {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      transform: translateZ(12px);
+    }
+
+    /* Animated Timeline / Keyframe / Audio / Color Micro-Bars */
+    .sw-fx-bar {
+      position: relative;
+      height: 22px;
+      border-radius: var(--radius-pill);
+      background: var(--midnight-alt);
+      border: 1px solid var(--midnight-border);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      padding: 0 0.6rem;
+      gap: 0.35rem;
+      transform: translateZ(14px);
+    }
+
+    .kf-track {
+      position: relative;
+      flex: 1;
+      height: 2px;
+      background: rgba(164, 176, 198, 0.28);
+    }
+    .kf-diamond {
+      position: absolute;
+      top: 50%;
+      width: 9px;
+      height: 9px;
+      background: var(--lime);
+      transform: translate(-50%, -50%) rotate(45deg);
+      box-shadow: 0 0 10px var(--lime);
+      animation: kfGlide 3.2s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
+    }
+    @keyframes kfGlide { 0% { left: 10%; } 100% { left: 90%; } }
+
+    .eq-bars {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex: 1;
+      height: 14px;
+      gap: 3px;
+    }
+    .eq-bars i {
+      display: block;
+      flex: 1;
+      height: 4px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, var(--lime), var(--cobalt-bright));
+      animation: eqDance 1.15s ease-in-out infinite alternate;
+    }
+    .eq-bars i:nth-child(2n) { animation-delay: 0.22s; }
+    .eq-bars i:nth-child(3n) { animation-delay: 0.45s; }
+    .eq-bars i:nth-child(4n) { animation-delay: 0.68s; }
+    @keyframes eqDance { 0% { height: 3px; opacity: 0.55; } 100% { height: 13px; opacity: 1; } }
+
+    .lut-spectrum {
+      flex: 1;
+      height: 7px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, #2E5BFF, #B8FF00, #FF6F61, #4D74FF, #B8FF00);
+      background-size: 200% 100%;
+      animation: lutSweep 3.6s linear infinite;
+    }
+    @keyframes lutSweep { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
 
     /* ==========================================================================
        Categorized Video Portfolio (Square Box Frame + Full Uncropped View)
@@ -1272,7 +1412,7 @@
       }
       .nav-links.open { display: flex; }
       .mobile-menu-btn { display: inline-flex; }
-      .portfolio-grid, .packages-grid, .modal-grid, .form-row, .hero-metrics-strip, .ba-side-grid, .intro-highlights { grid-template-columns: 1fr; }
+      .portfolio-grid, .packages-grid, .modal-grid, .form-row, .hero-metrics-strip, .ba-side-grid, .intro-highlights, .dock-grid { grid-template-columns: 1fr; }
       .hero-title { min-height: 4.35em; }
       .section { padding: 4rem 0; }
     }
@@ -1381,23 +1521,87 @@
       </div>
     </section>
 
-    <!-- Capability Ticker -->
-    <div class="ticker-bar" aria-hidden="true">
-      <div class="ticker-track">
-        <span class="ticker-item">Venu Gopal Studio <span class="ticker-sep">&bull;</span></span>
-        <span class="ticker-item">After Effects Motion Graphics <span class="ticker-sep">&bull;</span></span>
-        <span class="ticker-item">Faceless Explainer Systems <span class="ticker-sep">&bull;</span></span>
-        <span class="ticker-item">Client Face Talking-Heads <span class="ticker-sep">&bull;</span></span>
-        <span class="ticker-item">Real Estate Before &amp; After <span class="ticker-sep">&bull;</span></span>
-        <span class="ticker-item">DaVinci Resolve Color Grading <span class="ticker-sep">&bull;</span></span>
-        <span class="ticker-item">Venu Gopal Studio <span class="ticker-sep">&bull;</span></span>
-        <span class="ticker-item">After Effects Motion Graphics <span class="ticker-sep">&bull;</span></span>
-        <span class="ticker-item">Faceless Explainer Systems <span class="ticker-sep">&bull;</span></span>
-        <span class="ticker-item">Client Face Talking-Heads <span class="ticker-sep">&bull;</span></span>
-        <span class="ticker-item">Real Estate Before &amp; After <span class="ticker-sep">&bull;</span></span>
-        <span class="ticker-item">DaVinci Resolve Color Grading <span class="ticker-sep">&bull;</span></span>
+    <!-- Interactive 3D Software Stack Dock -->
+    <section class="software-dock-band" aria-label="Editing Software Stack">
+      <div class="container">
+        <div class="dock-header-row">
+          <span class="eyebrow" style="margin:0;"><span class="eyebrow-dot"></span> Post-Production Engine</span>
+          <span style="font-family:var(--font-mono);font-size:0.76rem;color:var(--text-muted);">HOVER CARDS TO TILT &amp; INSPECT WORKFLOW</span>
+        </div>
+
+        <div class="dock-grid" id="software-dock-grid">
+          <!-- 1. Adobe After Effects -->
+          <article class="sw-card">
+            <div class="sw-top">
+              <div class="sw-logo-box" aria-hidden="true">
+                <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
+                  <rect width="56" height="56" rx="14" fill="#00005B"/>
+                  <rect x="1.5" y="1.5" width="53" height="53" rx="12.5" stroke="#9999FF" stroke-opacity="0.7" stroke-width="2"/>
+                  <text x="28" y="35" text-anchor="middle" fill="#9999FF" font-family="Space Grotesk, sans-serif" font-weight="800" font-size="22">Ae</text>
+                </svg>
+              </div>
+              <div class="sw-meta">
+                <strong>Adobe After Effects</strong>
+                <span>2 YRS &bull; MOTION &amp; KEYFRAMES</span>
+              </div>
+            </div>
+            <p class="sw-desc">Kinetic typography, speed ramps, 3D camera layers, and custom motion graphics.</p>
+            <div class="sw-fx-bar" aria-hidden="true">
+              <span style="font-family:var(--font-mono);font-size:0.64rem;color:var(--text-muted);">BEZIER</span>
+              <div class="kf-track"><span class="kf-diamond"></span></div>
+            </div>
+          </article>
+
+          <!-- 2. CapCut Pro -->
+          <article class="sw-card">
+            <div class="sw-top">
+              <div class="sw-logo-box" aria-hidden="true">
+                <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
+                  <rect width="56" height="56" rx="14" fill="#0B0F17"/>
+                  <rect x="1.5" y="1.5" width="53" height="53" rx="12.5" stroke="#B8FF00" stroke-opacity="0.7" stroke-width="2"/>
+                  <path d="M16 19L40 31L16 43M16 37L40 25" stroke="#F4F7FF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="40" cy="17" r="3" fill="#B8FF00"/>
+                </svg>
+              </div>
+              <div class="sw-meta">
+                <strong>CapCut Pro</strong>
+                <span>2 YRS &bull; HOOKS &amp; CAPTIONS</span>
+              </div>
+            </div>
+            <p class="sw-desc">High-retention vertical pacing, beat-synced SFX risers, and animated captions.</p>
+            <div class="sw-fx-bar" aria-hidden="true">
+              <span style="font-family:var(--font-mono);font-size:0.64rem;color:var(--text-muted);">AUDIO</span>
+              <div class="eq-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+          </article>
+
+          <!-- 3. DaVinci Resolve -->
+          <article class="sw-card">
+            <div class="sw-top">
+              <div class="sw-logo-box" aria-hidden="true">
+                <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
+                  <rect width="56" height="56" rx="14" fill="#0D1322"/>
+                  <rect x="1.5" y="1.5" width="53" height="53" rx="12.5" stroke="#4D74FF" stroke-opacity="0.8" stroke-width="2"/>
+                  <circle cx="28" cy="19" r="7.5" fill="#FF5A4E"/>
+                  <circle cx="20.5" cy="33" r="7.5" fill="#38D399"/>
+                  <circle cx="35.5" cy="33" r="7.5" fill="#2E5BFF"/>
+                  <circle cx="28" cy="28" r="3.5" fill="#0D1322"/>
+                </svg>
+              </div>
+              <div class="sw-meta">
+                <strong>DaVinci Resolve</strong>
+                <span>2 YRS &bull; COLOR &amp; FAIRLIGHT</span>
+              </div>
+            </div>
+            <p class="sw-desc">Node-based color grading, natural skin-tone LUTs, and broadcast vocal mastering.</p>
+            <div class="sw-fx-bar" aria-hidden="true">
+              <span style="font-family:var(--font-mono);font-size:0.64rem;color:var(--text-muted);">GRADE</span>
+              <div class="lut-spectrum"></div>
+            </div>
+          </article>
+        </div>
       </div>
-    </div>
+    </section>
 
     <!-- ======================================================================
          1B. PERSONAL INTRODUCTION — VENU GOPAL (AGE 19)
@@ -2509,6 +2713,26 @@
         }
         requestAnimationFrame(renderCursorLoop);
       }
+
+      /* ======================================================================
+         12. 3D Perspective Magnetic Tilt for Software Stack Cards
+         ====================================================================== */
+      document.querySelectorAll('.sw-card').forEach((card) => {
+        card.addEventListener('mousemove', (e) => {
+          if (reduceMotion) return;
+          const r = card.getBoundingClientRect();
+          const px = (e.clientX - r.left) / r.width;
+          const py = (e.clientY - r.top) / r.height;
+          card.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+          card.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+          const rotY = (px - 0.5) * 14;
+          const rotX = (0.5 - py) * 12;
+          card.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translateY(-4px)`;
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = '';
+        });
+      });
     })();
   </script>
 </body>
