@@ -1143,6 +1143,113 @@
     .reveal { opacity: 0; transform: translateY(20px); transition: opacity 620ms var(--ease), transform 620ms var(--ease); }
     .reveal.visible { opacity: 1; transform: translateY(0); }
 
+    /* ==========================================================================
+       Interactive Custom Mouse Cursor, Velocity Trail & Drag Ribbon
+       ========================================================================== */
+    @media (pointer: fine) {
+      body.custom-cursor-active,
+      body.custom-cursor-active a,
+      body.custom-cursor-active button,
+      body.custom-cursor-active .video-card,
+      body.custom-cursor-active .ba-range-input {
+        cursor: none !important;
+      }
+      body.custom-cursor-active input[type="text"],
+      body.custom-cursor-active input[type="email"],
+      body.custom-cursor-active textarea,
+      body.custom-cursor-active select {
+        cursor: text !important;
+      }
+    }
+
+    .cursor-trail-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9997;
+      display: none;
+    }
+
+    .cursor-ring {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 38px;
+      height: 38px;
+      margin: -19px 0 0 -19px;
+      border-radius: 50%;
+      border: 2px solid var(--cobalt-bright);
+      background: rgba(46, 91, 255, 0.08);
+      box-shadow: 0 0 18px rgba(46, 91, 255, 0.28);
+      pointer-events: none;
+      z-index: 9998;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      will-change: transform;
+      transition: width 180ms var(--ease), height 180ms var(--ease), margin 180ms var(--ease), border-color 180ms var(--ease), background-color 180ms var(--ease), box-shadow 180ms var(--ease);
+    }
+
+    .cursor-ring.is-hover {
+      width: 58px;
+      height: 58px;
+      margin: -29px 0 0 -29px;
+      border-color: var(--lime);
+      background: rgba(184, 255, 0, 0.14);
+      box-shadow: 0 0 24px rgba(184, 255, 0, 0.35);
+    }
+
+    .cursor-ring.is-dragging {
+      width: 26px;
+      height: 26px;
+      margin: -13px 0 0 -13px;
+      border-color: var(--lime);
+      background: rgba(184, 255, 0, 0.28);
+      box-shadow: 0 0 28px rgba(184, 255, 0, 0.6);
+    }
+
+    .cursor-label {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--lime);
+      opacity: 0;
+      transition: opacity 140ms var(--ease);
+      user-select: none;
+    }
+    .cursor-ring.has-label .cursor-label { opacity: 1; }
+
+    .cursor-dot {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 8px;
+      height: 8px;
+      margin: -4px 0 0 -4px;
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 12px var(--lime);
+      pointer-events: none;
+      z-index: 9999;
+      display: none;
+      will-change: transform;
+    }
+
+    body.custom-cursor-active .cursor-trail-canvas,
+    body.custom-cursor-active .cursor-ring,
+    body.custom-cursor-active .cursor-dot {
+      display: flex;
+    }
+    body.custom-cursor-active .cursor-trail-canvas { display: block; }
+    body.reduce-motion .cursor-trail-canvas,
+    body.reduce-motion .cursor-ring,
+    body.reduce-motion .cursor-dot {
+      display: none !important;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
@@ -1172,6 +1279,9 @@
   </style>
 </head>
 <body>
+  <canvas class="cursor-trail-canvas" id="cursor-trail-canvas" aria-hidden="true"></canvas>
+  <div class="cursor-ring" id="cursor-ring" aria-hidden="true"><span class="cursor-label" id="cursor-label"></span></div>
+  <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
   <a href="#main-content" class="skip-link">Skip to main content</a>
   <div class="ambient-bg" aria-hidden="true"></div>
 
@@ -2221,6 +2331,184 @@
       baAfterVid.addEventListener('timeupdate', updateBaTime);
       baSplitAfter.addEventListener('timeupdate', updateBaTime);
       baAfterVid.addEventListener('loadedmetadata', updateBaTime);
+
+      /* ======================================================================
+         11. Custom Animated Mouse Cursor, Velocity Sparks & Drag Ribbon
+         ====================================================================== */
+      const isFinePointer = window.matchMedia('(pointer: fine)').matches;
+      const trailCanvas = document.getElementById('cursor-trail-canvas');
+      const trailCtx = trailCanvas.getContext('2d');
+      const cursorRing = document.getElementById('cursor-ring');
+      const cursorDot = document.getElementById('cursor-dot');
+      const cursorLabel = document.getElementById('cursor-label');
+
+      if (isFinePointer) {
+        let mx = -100, my = -100;
+        let rx = -100, ry = -100;
+        let lastMx = -100, lastMy = -100;
+        let isDragging = false;
+        let cursorVisible = false;
+        const particles = [];
+        const ribbon = [];
+
+        function resizeTrail() {
+          trailCanvas.width = window.innerWidth;
+          trailCanvas.height = window.innerHeight;
+        }
+        resizeTrail();
+        window.addEventListener('resize', resizeTrail, { passive: true });
+
+        function refreshCursorMode() {
+          const active = !reduceMotion && cursorVisible;
+          document.body.classList.toggle('custom-cursor-active', active);
+        }
+
+        motionBtn.addEventListener('click', refreshCursorMode);
+        prefersReduced.addEventListener('change', refreshCursorMode);
+
+        function spawnSpark(x, y, vx, vy, burst = false) {
+          const count = burst ? 8 : 1;
+          for (let i = 0; i < count; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const spd = burst ? (1.4 + Math.random() * 3.4) : (0.3 + Math.random() * 1.1);
+            particles.push({
+              x,
+              y,
+              vx: Math.cos(angle) * spd + vx * 0.08,
+              vy: Math.sin(angle) * spd + vy * 0.08,
+              life: 1,
+              size: burst ? (2.5 + Math.random() * 2.5) : (1.8 + Math.random() * 2),
+              color: Math.random() > 0.42 ? '#B8FF00' : '#4D74FF'
+            });
+          }
+          if (particles.length > 90) particles.splice(0, particles.length - 90);
+        }
+
+        document.addEventListener('mousemove', (e) => {
+          mx = e.clientX;
+          my = e.clientY;
+          if (!cursorVisible) {
+            cursorVisible = true;
+            rx = mx; ry = my;
+            lastMx = mx; lastMy = my;
+            refreshCursorMode();
+          }
+
+          const vx = mx - lastMx;
+          const vy = my - lastMy;
+          const dist = Math.hypot(vx, vy);
+          if (dist > 3 && !reduceMotion) {
+            if (isDragging) {
+              ribbon.push({ x: mx, y: my, life: 1 });
+              if (ribbon.length > 36) ribbon.shift();
+              spawnSpark(mx, my, vx, vy, false);
+              spawnSpark(mx, my, vx, vy, false);
+            } else if (dist > 8) {
+              spawnSpark(mx, my, vx, vy, false);
+            }
+          }
+          lastMx = mx;
+          lastMy = my;
+
+          // Context-aware hover morphing
+          const target = e.target;
+          if (target.closest('.ba-range-input')) {
+            cursorRing.classList.add('is-hover', 'has-label');
+            cursorLabel.textContent = 'DRAG';
+          } else if (target.closest('video, .card-video-wrap, .vertical-video-frame, .ba-panel')) {
+            cursorRing.classList.add('is-hover', 'has-label');
+            cursorLabel.textContent = 'PLAY';
+          } else if (target.closest('a, button, .slot-btn')) {
+            cursorRing.classList.add('is-hover');
+            cursorRing.classList.remove('has-label');
+            cursorLabel.textContent = '';
+          } else {
+            cursorRing.classList.remove('is-hover', 'has-label');
+            cursorLabel.textContent = '';
+          }
+        }, { passive: true });
+
+        document.addEventListener('mousedown', (e) => {
+          if (e.button !== 0 || reduceMotion) return;
+          isDragging = true;
+          cursorRing.classList.add('is-dragging');
+          ribbon.push({ x: e.clientX, y: e.clientY, life: 1 });
+          spawnSpark(e.clientX, e.clientY, 0, 0, true);
+        });
+
+        document.addEventListener('mouseup', (e) => {
+          if (!isDragging) return;
+          isDragging = false;
+          cursorRing.classList.remove('is-dragging');
+          if (!reduceMotion) spawnSpark(e.clientX, e.clientY, 0, 0, true);
+        });
+
+        document.addEventListener('mouseleave', () => {
+          cursorVisible = false;
+          isDragging = false;
+          cursorRing.classList.remove('is-dragging', 'is-hover', 'has-label');
+          refreshCursorMode();
+        });
+
+        function renderCursorLoop() {
+          if (!reduceMotion && cursorVisible) {
+            rx += (mx - rx) * 0.19;
+            ry += (my - ry) * 0.19;
+            const dx = mx - rx;
+            const dy = my - ry;
+            const stretch = Math.min(0.28, Math.hypot(dx, dy) * 0.0045);
+            const angle = Math.atan2(dy, dx);
+
+            cursorDot.style.transform = `translate3d(${mx}px, ${my}px, 0)`;
+            cursorRing.style.transform = `translate3d(${rx}px, ${ry}px, 0) rotate(${angle}rad) scale(${1 + stretch}, ${1 - stretch * 0.55}) rotate(${-angle}rad)`;
+
+            trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
+
+            // Draw glowing drag ribbon
+            for (let i = ribbon.length - 1; i >= 0; i--) {
+              ribbon[i].life -= 0.045;
+              if (ribbon[i].life <= 0) ribbon.splice(i, 1);
+            }
+            if (ribbon.length > 1) {
+              for (let i = 1; i < ribbon.length; i++) {
+                const p0 = ribbon[i - 1];
+                const p1 = ribbon[i];
+                trailCtx.strokeStyle = `rgba(184, 255, 0, ${p1.life * 0.65})`;
+                trailCtx.lineWidth = Math.max(1.5, p1.life * 7);
+                trailCtx.lineCap = 'round';
+                trailCtx.beginPath();
+                trailCtx.moveTo(p0.x, p0.y);
+                trailCtx.lineTo(p1.x, p1.y);
+                trailCtx.stroke();
+              }
+            }
+
+            // Draw motion sparks
+            for (let i = particles.length - 1; i >= 0; i--) {
+              const pt = particles[i];
+              pt.x += pt.vx;
+              pt.y += pt.vy;
+              pt.vx *= 0.94;
+              pt.vy *= 0.94;
+              pt.life -= 0.038;
+              if (pt.life <= 0) {
+                particles.splice(i, 1);
+                continue;
+              }
+              trailCtx.globalAlpha = pt.life;
+              trailCtx.fillStyle = pt.color;
+              trailCtx.beginPath();
+              trailCtx.arc(pt.x, pt.y, pt.size * pt.life, 0, Math.PI * 2);
+              trailCtx.fill();
+            }
+            trailCtx.globalAlpha = 1;
+          } else {
+            trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
+          }
+          requestAnimationFrame(renderCursorLoop);
+        }
+        requestAnimationFrame(renderCursorLoop);
+      }
     })();
   </script>
 </body>
