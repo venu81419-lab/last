@@ -112,24 +112,82 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Ambient Electric Cobalt & Acid Lime gradient glow */
+    /* Layered Studio Atmospheric Background Visuals */
     .ambient-bg {
       position: fixed;
       inset: 0;
       pointer-events: none;
-      z-index: -1;
+      z-index: 0;
+      overflow: hidden;
       background:
         radial-gradient(circle at 12% 16%, rgba(46, 91, 255, 0.16) 0%, transparent 44%),
         radial-gradient(circle at 86% 78%, rgba(184, 255, 0, 0.08) 0%, transparent 42%),
         radial-gradient(circle at 50% 45%, rgba(46, 91, 255, 0.05) 0%, transparent 60%);
-      background-size: 145% 145%;
-      animation: ambientShift 24s ease-in-out infinite alternate;
     }
 
-    @keyframes ambientShift {
-      0% { background-position: 0% 0%; }
-      50% { background-position: 60% 40%; }
-      100% { background-position: 100% 85%; }
+    .bg-grid-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(to right, rgba(46, 91, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(46, 91, 255, 0.06) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(ellipse 85% 75% at 50% 35%, #000 35%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 35%, #000 35%, transparent 100%);
+    }
+
+    .bg-aurora-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(90px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.42;
+      will-change: transform;
+    }
+    .bg-aurora-orb.orb-cobalt {
+      width: 46vw;
+      height: 46vw;
+      max-width: 560px;
+      max-height: 560px;
+      top: -120px;
+      left: -100px;
+      background: radial-gradient(circle, rgba(46, 91, 255, 0.55), transparent 70%);
+      animation: orbDriftA 18s ease-in-out infinite alternate;
+    }
+    .bg-aurora-orb.orb-lime {
+      width: 38vw;
+      height: 38vw;
+      max-width: 480px;
+      max-height: 480px;
+      bottom: -110px;
+      right: -80px;
+      background: radial-gradient(circle, rgba(184, 255, 0, 0.35), transparent 70%);
+      animation: orbDriftB 22s ease-in-out infinite alternate;
+    }
+    @keyframes orbDriftA {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(14vw, 18vh, 0) scale(1.14); }
+    }
+    @keyframes orbDriftB {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(-16vw, -18vh, 0) scale(1.12); }
+    }
+
+    .bg-visuals-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    main, .site-footer {
+      position: relative;
+      z-index: 1;
     }
 
     h1, h2, h3, h4 {
@@ -162,7 +220,8 @@
     .container { width: min(1220px, 92vw); margin-inline: auto; }
     .section { padding: 5.5rem 0; }
     .surface-alt {
-      background: var(--midnight-alt);
+      background: rgba(14, 17, 23, 0.78);
+      backdrop-filter: blur(4px);
       border-top: 1px solid var(--midnight-border);
       border-bottom: 1px solid var(--midnight-border);
     }
@@ -1560,6 +1619,10 @@
   <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
   <a href="#main-content" class="skip-link">Skip to main content</a>
   <div class="ambient-bg" aria-hidden="true"></div>
+  <div class="bg-grid-overlay" aria-hidden="true"></div>
+  <div class="bg-aurora-orb orb-cobalt" aria-hidden="true"></div>
+  <div class="bg-aurora-orb orb-lime" aria-hidden="true"></div>
+  <canvas class="bg-visuals-canvas" id="bg-visuals-canvas" aria-hidden="true"></canvas>
 
   <!-- Header -->
   <header class="site-header" id="top-header">
@@ -2948,6 +3011,90 @@
           card.style.transform = '';
         });
       });
+
+      /* ======================================================================
+         13. Ambient Background Visuals (Studio Waves, Nodes & Parallax)
+         ====================================================================== */
+      const bgCanvas = document.getElementById('bg-visuals-canvas');
+      const bgCtx = bgCanvas.getContext('2d');
+      let bgW = 0, bgH = 0;
+      let bgMouseX = 0.5, bgMouseY = 0.5;
+      let bgTick = 0;
+      const bgNodes = Array.from({ length: 28 }, (_, idx) => ({
+        x: Math.random(),
+        y: Math.random(),
+        vx: (Math.random() - 0.5) * 0.00045,
+        vy: (Math.random() - 0.5) * 0.00045,
+        r: 1.6 + (idx % 4) * 0.85,
+        color: idx % 3 === 0 ? 'rgba(184, 255, 0, 0.55)' : 'rgba(77, 116, 255, 0.6)'
+      }));
+
+      function resizeBgCanvas() {
+        bgW = bgCanvas.width = window.innerWidth;
+        bgH = bgCanvas.height = window.innerHeight;
+      }
+      resizeBgCanvas();
+      window.addEventListener('resize', resizeBgCanvas, { passive: true });
+      window.addEventListener('mousemove', (e) => {
+        bgMouseX = e.clientX / Math.max(1, bgW);
+        bgMouseY = e.clientY / Math.max(1, bgH);
+      }, { passive: true });
+
+      function drawBackgroundVisuals() {
+        bgCtx.clearRect(0, 0, bgW, bgH);
+
+        if (!reduceMotion) {
+          bgTick += 0.012;
+
+          // Flowing studio bezier light waves across background
+          for (let wIdx = 0; wIdx < 2; wIdx++) {
+            bgCtx.beginPath();
+            const baseY = bgH * (wIdx === 0 ? 0.34 : 0.72) + (bgMouseY - 0.5) * 28;
+            const amp = wIdx === 0 ? 34 : 26;
+            const freq = wIdx === 0 ? 0.0042 : 0.0055;
+            const phaseShift = bgTick * (wIdx === 0 ? 1 : -0.8) + wIdx * 2;
+            bgCtx.strokeStyle = wIdx === 0 ? 'rgba(46, 91, 255, 0.16)' : 'rgba(184, 255, 0, 0.1)';
+            bgCtx.lineWidth = wIdx === 0 ? 2 : 1.5;
+            for (let x = 0; x <= bgW; x += 24) {
+              const y = baseY + Math.sin(x * freq + phaseShift) * amp;
+              if (x === 0) bgCtx.moveTo(x, y);
+              else bgCtx.lineTo(x, y);
+            }
+            bgCtx.stroke();
+          }
+
+          // Floating bokeh nodes + subtle constellation connections
+          for (let i = 0; i < bgNodes.length; i++) {
+            const n = bgNodes[i];
+            n.x = (n.x + n.vx + 1) % 1;
+            n.y = (n.y + n.vy + 1) % 1;
+            const px = n.x * bgW + (bgMouseX - 0.5) * (n.r * 9);
+            const py = n.y * bgH + (bgMouseY - 0.5) * (n.r * 9);
+
+            bgCtx.fillStyle = n.color;
+            bgCtx.beginPath();
+            bgCtx.arc(px, py, n.r, 0, Math.PI * 2);
+            bgCtx.fill();
+
+            for (let j = i + 1; j < bgNodes.length; j++) {
+              const m = bgNodes[j];
+              const qx = m.x * bgW + (bgMouseX - 0.5) * (m.r * 9);
+              const qy = m.y * bgH + (bgMouseY - 0.5) * (m.r * 9);
+              const d = Math.hypot(px - qx, py - qy);
+              if (d < 150) {
+                bgCtx.strokeStyle = `rgba(46, 91, 255, ${(1 - d / 150) * 0.14})`;
+                bgCtx.lineWidth = 1;
+                bgCtx.beginPath();
+                bgCtx.moveTo(px, py);
+                bgCtx.lineTo(qx, qy);
+                bgCtx.stroke();
+              }
+            }
+          }
+        }
+        requestAnimationFrame(drawBackgroundVisuals);
+      }
+      requestAnimationFrame(drawBackgroundVisuals);
     })();
   </script>
 </body>
