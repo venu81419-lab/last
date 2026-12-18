@@ -1727,9 +1727,10 @@
             </div>
 
             <div style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;">
-              <button type="submit" class="btn btn-primary" id="contact-submit-btn">Send via WhatsApp</button>
+              <button type="submit" class="btn btn-primary" id="contact-submit-btn">Submit Project Inquiry (Gmail)</button>
+              <button type="button" class="btn btn-lime btn-sm" id="send-whatsapp-btn">Send via WhatsApp</button>
               <button type="button" class="btn btn-secondary btn-sm" id="copy-inquiry-btn">Copy Inquiry Text</button>
-              <a href="https://wa.me/916369345702?text=Hi%20Venu%20Gopal%2C%20I%20visited%20your%20portfolio%20and%20want%20to%20discuss%20a%20video%20editing%20project." target="_blank" rel="noopener noreferrer" class="btn btn-lime btn-sm">Chat on WhatsApp</a>
+              <a href="https://wa.me/916369345702?text=Hi%20Venu%20Gopal%2C%20I%20visited%20your%20portfolio%20and%20want%20to%20discuss%20a%20video%20editing%20project." target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Quick WhatsApp Chat</a>
             </div>
             <p id="contact-status" role="status" aria-live="polite" style="margin-top:0.85rem;font-weight:600;color:var(--lime);"></p>
           </form>
@@ -2167,10 +2168,10 @@
          9. Contact & Discovery Booking (Configure Delivery Destination Here)
          ====================================================================== */
       const CONTACT_CONFIG = {
-        email: 'venu81419@gmail.com',   // Your email fallback
-        whatsapp: '916369345702',        // WhatsApp (+91 6369345702)
-        web3formsKey: '',                // Optional: free key from web3forms.com for silent background email
-        formspreeEndpoint: ''            // Optional: e.g. 'https://formspree.io/f/your_id'
+        email: 'svsgroups14@gmail.com',   // Gmail draft destination
+        whatsapp: '916369345702',         // WhatsApp (+91 6369345702)
+        web3formsKey: '',                 // Optional: free key from web3forms.com for silent background email
+        formspreeEndpoint: ''             // Optional: e.g. 'https://formspree.io/f/your_id'
       };
 
       let chosenSlot = '';
@@ -2218,6 +2219,15 @@
         }
       });
 
+      document.getElementById('send-whatsapp-btn').addEventListener('click', () => {
+        const form = document.getElementById('contact-form');
+        if (!form.reportValidity()) return;
+        const data = buildInquiryPayload();
+        window.open(`https://wa.me/${CONTACT_CONFIG.whatsapp}?text=${encodeURIComponent(data.text)}`, '_blank', 'noopener');
+        document.getElementById('contact-status').textContent =
+          `Opening WhatsApp (+91 6369345702) with your drafted ${data.cat} inquiry.`;
+      });
+
       document.getElementById('contact-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const status = document.getElementById('contact-status');
@@ -2242,32 +2252,22 @@
             status.textContent = `Sent! Thank you, ${data.name}. Venu Gopal has received your ${data.cat} inquiry.`;
             e.target.reset();
           } catch {
-            status.textContent = 'Could not send via form endpoint — use Copy Inquiry Text or email directly.';
+            status.textContent = 'Could not send via form endpoint — use Copy Inquiry Text or Gmail draft.';
           } finally {
             submitBtn.disabled = false;
           }
           return;
         }
 
-        // 2) WhatsApp pre-filled redirect if configured
-        if (CONTACT_CONFIG.whatsapp) {
-          window.open(`https://wa.me/${CONTACT_CONFIG.whatsapp}?text=${encodeURIComponent(data.text)}`, '_blank', 'noopener');
-          status.textContent = `Opening WhatsApp with your ${data.cat} inquiry for Venu Gopal.`;
-          return;
-        }
+        // 2) Draft directly in Gmail Compose (to svsgroups14@gmail.com) + mailto fallback link
+        const subject = `Project Inquiry: ${data.cat} — ${data.name}`;
+        const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CONTACT_CONFIG.email)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(data.text)}`;
+        const mailtoUrl = `mailto:${CONTACT_CONFIG.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(data.text)}`;
 
-        // 3) Direct mailto: email client if real email is set
-        if (CONTACT_CONFIG.email && CONTACT_CONFIG.email !== 'YOUR_EMAIL@gmail.com') {
-          const subject = encodeURIComponent(`Project Inquiry: ${data.cat} — ${data.name}`);
-          const body = encodeURIComponent(data.text);
-          window.location.href = `mailto:${CONTACT_CONFIG.email}?subject=${subject}&body=${body}`;
-          status.textContent = `Opening your email app to send this inquiry to ${CONTACT_CONFIG.email}.`;
-          return;
-        }
-
-        // 4) Placeholder state reminder
-        status.textContent =
-          `Demo mode: Set your email, WhatsApp, or Web3Forms/Formspree key in CONTACT_CONFIG inside index.html so "${data.cat}" inquiries route directly to you.`;
+        window.open(gmailUrl, '_blank', 'noopener');
+        status.innerHTML =
+          `Gmail draft opened for <strong>${CONTACT_CONFIG.email}</strong>. ` +
+          `<a href="${mailtoUrl}" style="text-decoration:underline;color:var(--lime);">Open default Mail app instead</a>.`;
       });
 
       /* ======================================================================
