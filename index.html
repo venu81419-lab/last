@@ -921,6 +921,7 @@
     }
 
     .video-card {
+      position: relative;
       background: var(--midnight-card);
       border: 1.5px solid var(--midnight-border);
       border-radius: var(--radius-lg);
@@ -928,12 +929,30 @@
       display: flex;
       flex-direction: column;
       box-shadow: var(--shadow-sm);
-      transition: transform 220ms var(--ease), border-color 220ms var(--ease), box-shadow 220ms var(--ease);
+      overflow: hidden;
+      --mx: 50%;
+      --my: 50%;
+      animation: cardFadeUp 340ms var(--ease) both;
+      transition: transform 240ms var(--ease), border-color 240ms var(--ease), box-shadow 240ms var(--ease);
+    }
+    .video-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(320px circle at var(--mx) var(--my), rgba(46, 91, 255, 0.16), rgba(184, 255, 0, 0.06) 45%, transparent 75%);
+      opacity: 0;
+      transition: opacity 260ms var(--ease);
+      pointer-events: none;
     }
     .video-card:hover {
       transform: translateY(-6px);
       border-color: var(--lime);
-      box-shadow: var(--shadow-md);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48), 0 0 24px rgba(46, 91, 255, 0.18);
+    }
+    .video-card:hover::before { opacity: 1; }
+    @keyframes cardFadeUp {
+      from { opacity: 0; transform: translateY(12px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .card-top-row {
@@ -971,13 +990,17 @@
       width: 100%;
       border-radius: var(--radius-md);
       overflow: hidden;
-      background: #040507;
+      background: radial-gradient(circle at 50% 50%, rgba(46, 91, 255, 0.2), #05070C 74%);
       border: 2px solid var(--cobalt);
       margin-bottom: 1.15rem;
       display: grid;
       place-items: center;
+      padding: 0.4rem;
     }
-    .video-card[data-cat="faceless"] .card-video-wrap { border-color: var(--lime); }
+    .video-card[data-cat="faceless"] .card-video-wrap {
+      background: radial-gradient(circle at 50% 50%, rgba(184, 255, 0, 0.14), #05070C 74%);
+      border-color: var(--lime);
+    }
     .video-card[data-cat="face"] .card-video-wrap { border-color: var(--cobalt-bright); }
 
     .card-video-wrap video {
@@ -985,7 +1008,37 @@
       height: 100%;
       object-fit: contain;
       display: block;
-      background: #040507;
+      border-radius: 10px;
+      background: transparent;
+      filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.85));
+    }
+
+    .card-status-pill {
+      position: absolute;
+      top: 0.65rem;
+      left: 0.65rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: rgba(8, 9, 12, 0.86);
+      color: var(--text-primary);
+      border: 1px solid rgba(46, 91, 255, 0.4);
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 600;
+      padding: 0.24rem 0.56rem;
+      border-radius: var(--radius-pill);
+      pointer-events: none;
+    }
+    .card-status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+    .video-card.is-playing .card-status-dot {
+      background: var(--lime);
+      box-shadow: 0 0 8px var(--lime);
     }
 
     .hover-hint {
@@ -996,10 +1049,20 @@
       color: var(--lime);
       border: 1px solid rgba(184, 255, 0, 0.35);
       font-family: var(--font-mono);
-      font-size: 0.68rem;
-      padding: 0.24rem 0.58rem;
+      font-size: 0.65rem;
+      padding: 0.24rem 0.56rem;
       border-radius: var(--radius-pill);
       pointer-events: none;
+    }
+
+    .filter-context-note {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--lime);
+      background: var(--midnight-card);
+      border: 1px solid var(--midnight-border);
+      padding: 0.45rem 0.88rem;
+      border-radius: var(--radius-pill);
     }
 
     .card-title { font-size: 1.24rem; margin-bottom: 0.4rem; }
@@ -1761,6 +1824,7 @@
 
         <div class="filter-toolbar">
           <div class="filter-bar" role="tablist" aria-label="Filter Video Categories" id="filter-bar"></div>
+          <span class="filter-context-note" id="filter-context-note">Showing all 3 editing disciplines</span>
         </div>
 
         <div class="portfolio-grid" id="portfolio-grid"></div>
@@ -2289,7 +2353,16 @@
         { key: 'face', label: 'Face Videos (Client)' }
       ];
 
+      const filterNote = document.getElementById('filter-context-note');
+      const categoryNotes = {
+        all: 'Showing all 3 editing disciplines',
+        motion: 'After Effects kinetic motion & timing',
+        faceless: 'Faceless explainers built for retention',
+        face: 'Client talking-head color & audio polish'
+      };
+
       function renderFilters(activeKey) {
+        if (filterNote) filterNote.textContent = categoryNotes[activeKey] || categoryNotes.all;
         filterBar.innerHTML = categoryTabs.map((tab) => {
           const count = tab.key === 'all'
             ? portfolioVideos.length
@@ -2313,16 +2386,17 @@
           ? portfolioVideos
           : portfolioVideos.filter((v) => v.category === filterKey);
 
-        portfolioGrid.innerHTML = items.map((item) => `
-          <article class="video-card" data-cat="${item.category}">
+        portfolioGrid.innerHTML = items.map((item, idx) => `
+          <article class="video-card" data-cat="${item.category}" style="animation-delay:${idx * 70}ms;">
             <div class="card-top-row">
-              <span class="cat-badge ${item.category}">${item.categoryLabel}</span>
+              <span class="cat-badge ${item.category}">0${idx + 1} &bull; ${item.categoryLabel}</span>
               <span class="res-tag">${item.resolution}</span>
             </div>
 
             <div class="card-video-wrap">
               <video src="${item.src}" controls muted loop playsinline preload="metadata"></video>
-              <span class="hover-hint">Full Box View</span>
+              <span class="card-status-pill"><span class="card-status-dot"></span><span class="card-status-txt">READY</span></span>
+              <span class="hover-hint">FULL BOX VIEW</span>
             </div>
 
             <h3 class="card-title">${item.title}</h3>
@@ -2333,16 +2407,36 @@
             </div>
 
             <div class="card-actions">
-              <span style="font-size:0.8rem;font-weight:600;color:var(--text-muted);">Full Frame</span>
+              <button type="button" class="btn btn-secondary btn-sm card-mute-btn">Unmute</button>
               <button type="button" class="btn btn-primary btn-sm" data-open-id="${item.id}">Full Breakdown</button>
             </div>
           </article>
         `).join('');
 
-        portfolioGrid.querySelectorAll('.card-video-wrap video').forEach((vid) => {
+        portfolioGrid.querySelectorAll('.video-card').forEach((card) => {
+          const vid = card.querySelector('video');
+          const statusTxt = card.querySelector('.card-status-txt');
+          const muteBtn = card.querySelector('.card-mute-btn');
+
+          card.addEventListener('mousemove', (e) => {
+            if (reduceMotion) return;
+            const r = card.getBoundingClientRect();
+            card.style.setProperty('--mx', `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
+            card.style.setProperty('--my', `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
+          });
+
           vid.addEventListener('loadedmetadata', () => { if (vid.currentTime === 0) vid.currentTime = 0.4; }, { once: true });
+          vid.addEventListener('play', () => { card.classList.add('is-playing'); statusTxt.textContent = 'PLAYING'; });
+          vid.addEventListener('pause', () => { card.classList.remove('is-playing'); statusTxt.textContent = 'PAUSED'; });
           vid.addEventListener('mouseenter', () => { if (!reduceMotion && vid.paused) vid.play().catch(() => {}); });
-          vid.addEventListener('mouseleave', () => { if (!vid.controls || vid.muted) vid.pause(); });
+          vid.addEventListener('mouseleave', () => { if (vid.muted && !vid.paused) vid.pause(); });
+
+          muteBtn.addEventListener('click', () => {
+            vid.muted = !vid.muted;
+            muteBtn.textContent = vid.muted ? 'Unmute' : 'Mute';
+            if (!vid.muted && vid.paused) vid.play().catch(() => {});
+          });
+
           if (typeof lazyVideoObserver !== 'undefined') lazyVideoObserver.observe(vid);
         });
       }
