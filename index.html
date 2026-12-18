@@ -1016,42 +1016,6 @@
     .skill-fill { height: 100%; width: 0%; border-radius: var(--radius-pill); background: linear-gradient(90deg, var(--cobalt), var(--lime)); transition: width 1.1s var(--ease); }
 
     /* ==========================================================================
-       Motion Graphics & Lottie Lab
-       ========================================================================== */
-    .motion-card {
-      background: var(--midnight-card);
-      border: 1.5px solid var(--midnight-border);
-      border-radius: var(--radius-lg);
-      padding: 2rem;
-      box-shadow: var(--shadow-md);
-      display: grid;
-      grid-template-columns: 1.05fr 0.95fr;
-      gap: 2.2rem;
-      align-items: center;
-    }
-    .motion-stage {
-      background: #040507;
-      border-radius: var(--radius-md);
-      aspect-ratio: 16 / 10;
-      overflow: hidden;
-      border: 2px solid var(--cobalt);
-    }
-    .motion-stage canvas { width: 100%; height: 100%; display: block; }
-    .preset-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.8rem 0 1rem; }
-    .json-box {
-      width: 100%;
-      min-height: 120px;
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      padding: 0.85rem;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--midnight-border);
-      background: var(--midnight-alt);
-      color: var(--lime);
-      resize: vertical;
-    }
-
-    /* ==========================================================================
        Services / Packages & Contact
        ========================================================================== */
     .packages-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
@@ -1189,7 +1153,7 @@
     body.reduce-motion .reveal { opacity: 1; transform: none; }
 
     @media (max-width: 1024px) {
-      .hero-grid, .intro-grid, .about-grid, .motion-card, .contact-grid, .ba-shell { grid-template-columns: 1fr; }
+      .hero-grid, .intro-grid, .about-grid, .contact-grid, .ba-shell { grid-template-columns: 1fr; }
       .portfolio-grid, .packages-grid { grid-template-columns: 1fr 1fr; }
     }
     @media (max-width: 768px) {
@@ -1224,7 +1188,6 @@
           <li><a href="#portfolio">Video Categories</a></li>
           <li><a href="#real-estate">Real Estate</a></li>
           <li><a href="#about">2-Yr Stack</a></li>
-          <li><a href="#motion-lab">Motion Lab</a></li>
           <li><a href="#contact">Book</a></li>
         </ul>
       </nav>
@@ -1595,47 +1558,9 @@
     </section>
 
     <!-- ======================================================================
-         4. INTERACTIVE MOTION GRAPHICS / LOTTIE LAB
+         4. SERVICES & PACKAGES
          ====================================================================== -->
-    <section class="section" id="motion-lab">
-      <div class="container">
-        <div class="section-header reveal">
-          <div class="section-header-copy">
-            <span class="eyebrow"><span class="eyebrow-dot"></span> Interactive Motion Asset</span>
-            <h2 class="section-title">CMS-Ready Lottie / Bodymovin Showcase</h2>
-            <p class="section-subtitle">
-              Test live After Effects JSON motion templates styled for Midnight Black, Electric Cobalt Blue, and Acid Lime.
-            </p>
-          </div>
-        </div>
-
-        <div class="motion-card reveal">
-          <div class="motion-stage">
-            <canvas id="lottie-canvas" width="760" height="475" aria-label="Animated motion graphics title sequence"></canvas>
-          </div>
-
-          <div>
-            <strong style="font-size:1.05rem;">Motion Template Presets (Bodymovin JSON)</strong>
-            <div class="preset-row">
-              <button type="button" class="btn btn-secondary btn-sm" data-preset="motion">Venu Gopal Reveal</button>
-              <button type="button" class="btn btn-secondary btn-sm" data-preset="faceless">Faceless Explainer</button>
-              <button type="button" class="btn btn-secondary btn-sm" data-preset="face">Client Lower-Third</button>
-            </div>
-            <label for="lottie-json" style="display:block;font-weight:600;font-size:0.84rem;margin-bottom:0.4rem;">Live JSON Configuration</label>
-            <textarea id="lottie-json" class="json-box" spellcheck="false"></textarea>
-            <div style="display:flex;gap:0.65rem;align-items:center;margin-top:0.8rem;flex-wrap:wrap;">
-              <button type="button" class="btn btn-lime btn-sm" id="apply-json-btn">Apply Motion JSON</button>
-              <span id="json-status" style="font-size:0.84rem;font-weight:600;color:var(--lime);"></span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         5. SERVICES & PACKAGES
-         ====================================================================== -->
-    <section class="section surface-alt" id="packages">
+    <section class="section" id="packages">
       <div class="container">
         <div class="section-header reveal">
           <div class="section-header-copy">
@@ -1676,9 +1601,9 @@
     </section>
 
     <!-- ======================================================================
-         6. CONTACT & CONSULTATION BOOKING
+         5. CONTACT & CONSULTATION BOOKING
          ====================================================================== -->
-    <section class="section" id="contact">
+    <section class="section surface-alt" id="contact">
       <div class="container">
         <div class="section-header reveal">
           <div class="section-header-copy">
@@ -2038,93 +1963,7 @@
       document.querySelectorAll('.reveal').forEach((el) => { observer.observe(el); }); setTimeout(() => { document.querySelectorAll('.reveal:not(.visible)').forEach((el) => el.classList.add('visible')); }, 500);
 
       /* ======================================================================
-         7. Motion Graphics / Lottie Canvas Lab (Midnight + Cobalt + Acid Lime)
-         ====================================================================== */
-      const lCanvas = document.getElementById('lottie-canvas');
-      const lCtx = lCanvas.getContext('2d');
-      const jsonBox = document.getElementById('lottie-json');
-      const jsonStatus = document.getElementById('json-status');
-
-      const presets = {
-        motion: { nm: 'VenuGopal_StudioReveal', style: 'orbital', title: 'VENU GOPAL', subtitle: '19 • AE, CapCut & DaVinci', accent: '#B8FF00', speed: 1.05 },
-        faceless: { nm: 'Faceless_Explainer', style: 'kinetic', title: 'DAILY vs TRAILING DRAWDOWN', subtitle: 'Faceless Explainer System', accent: '#4D74FF', speed: 1.15 },
-        face: { nm: 'Client_Face_LowerThird', style: 'lower-third', title: 'CLIENT TALKING-HEAD', subtitle: 'DaVinci Graded & Captioned', accent: '#B8FF00', speed: 0.95 }
-      };
-      let activeMotion = { ...presets.motion };
-      jsonBox.value = JSON.stringify(activeMotion, null, 2);
-
-      document.querySelectorAll('[data-preset]').forEach((b) => {
-        b.addEventListener('click', () => {
-          activeMotion = { ...presets[b.getAttribute('data-preset')] };
-          jsonBox.value = JSON.stringify(activeMotion, null, 2);
-          jsonStatus.textContent = `Loaded "${activeMotion.nm}"`;
-        });
-      });
-
-      document.getElementById('apply-json-btn').addEventListener('click', () => {
-        try {
-          activeMotion = { ...activeMotion, ...JSON.parse(jsonBox.value) };
-          jsonStatus.style.color = 'var(--lime)';
-          jsonStatus.textContent = 'Applied motion JSON to canvas.';
-        } catch {
-          jsonStatus.style.color = '#FF6B6B';
-          jsonStatus.textContent = 'Invalid JSON syntax.';
-        }
-      });
-
-      let phase = 0;
-      function drawMotion() {
-        if (!reduceMotion) phase += 0.018 * (Number(activeMotion.speed) || 1);
-        const w = lCanvas.width, h = lCanvas.height;
-        lCtx.fillStyle = '#040507';
-        lCtx.fillRect(0, 0, w, h);
-
-        const pulse = reduceMotion ? 1 : 0.92 + Math.sin(phase * 1.4) * 0.08;
-        lCtx.strokeStyle = 'rgba(46, 91, 255, 0.55)';
-        lCtx.lineWidth = 3;
-        lCtx.beginPath();
-        lCtx.arc(w / 2, h / 2, 165 * pulse, 0, Math.PI * 2);
-        lCtx.stroke();
-
-        lCtx.strokeStyle = activeMotion.accent || '#B8FF00';
-        lCtx.lineWidth = 4;
-        const a0 = reduceMotion ? 0 : phase;
-        lCtx.beginPath();
-        lCtx.arc(w / 2, h / 2, 135, a0, a0 + Math.PI * 1.25);
-        lCtx.stroke();
-
-        if (activeMotion.style === 'lower-third') {
-          const barW = reduceMotion ? 450 : 250 + ((Math.sin(phase) + 1) * 0.5) * 210;
-          lCtx.fillStyle = 'rgba(20, 25, 35, 0.96)';
-          lCtx.fillRect(72, h - 140, barW, 76);
-          lCtx.fillStyle = activeMotion.accent || '#B8FF00';
-          lCtx.fillRect(72, h - 140, 12, 76);
-          lCtx.fillStyle = '#F4F7FF';
-          lCtx.font = 'bold 26px Syne, sans-serif';
-          lCtx.fillText(activeMotion.title || '', 102, h - 102);
-          lCtx.fillStyle = '#A4B0C6';
-          lCtx.font = '500 15px "Space Grotesk", sans-serif';
-          lCtx.fillText(activeMotion.subtitle || '', 102, h - 76);
-        } else {
-          lCtx.textAlign = 'center';
-          lCtx.fillStyle = '#F4F7FF';
-          lCtx.font = 'bold 32px Syne, sans-serif';
-          const yOff = reduceMotion ? 0 : Math.sin(phase * 1.6) * 6;
-          lCtx.fillText(activeMotion.title || '', w / 2, h / 2 - 4 + yOff);
-          lCtx.fillStyle = activeMotion.accent || '#B8FF00';
-          lCtx.font = '600 16px "JetBrains Mono", monospace';
-          lCtx.fillText(activeMotion.subtitle || '', w / 2, h / 2 + 34);
-          lCtx.textAlign = 'left';
-        }
-        lCtx.fillStyle = 'rgba(164, 176, 198, 0.72)';
-        lCtx.font = '12px "JetBrains Mono", monospace';
-        lCtx.fillText(`LOTTIE JSON • ${activeMotion.nm || 'Custom'}`, 24, 34);
-        requestAnimationFrame(drawMotion);
-      }
-      requestAnimationFrame(drawMotion);
-
-      /* ======================================================================
-         8. Case Study Lightbox Modal
+         7. Case Study Lightbox Modal
          ====================================================================== */
       const modalBackdrop = document.getElementById('modal-backdrop');
       const modalBody = document.getElementById('modal-body');
