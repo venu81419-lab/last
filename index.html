@@ -51,6 +51,10 @@
   }
   </script>
 
+  <!-- Priority Preload Hints for Fast First Load -->
+  <link rel="preload" as="image" href="images/venu-gopal.jpg" fetchpriority="high" />
+  <link rel="preload" as="video" href="videos/motion-graphics-edit.mp4" />
+
   <!-- Modern Studio Typography: Syne + Space Grotesk + JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1507,7 +1511,7 @@
               <span class="hud-pill"><span class="rec-dot"></span> <span id="hero-cat-badge">MOTION GRAPHICS</span></span>
               <span class="hud-pill" id="hero-res-badge">1080&times;1920</span>
             </div>
-            <video id="hero-video" src="videos/motion-graphics-edit.mp4" autoplay muted loop playsinline preload="auto"></video>
+            <video id="hero-video" src="videos/motion-graphics-edit.mp4" autoplay muted loop playsinline preload="auto" fetchpriority="high"></video>
           </div>
 
           <div class="reel-controls">
@@ -1610,7 +1614,7 @@
       <div class="container intro-grid">
         <div class="portrait-card reveal">
           <div class="portrait-frame">
-            <img src="images/venu-gopal.jpg" alt="Portrait of Venu Gopal, 19-year-old Video and Motion Graphics Editor" />
+            <img src="images/venu-gopal.jpg" alt="Portrait of Venu Gopal, 19-year-old Video and Motion Graphics Editor" fetchpriority="high" decoding="async" />
             <div class="portrait-float-badge">
               <div>
                 <strong>Venu Gopal</strong>
@@ -1712,14 +1716,14 @@
                 <div class="video-hud">
                   <span class="hud-pill">BEFORE &bull; RAW FOOTAGE</span>
                 </div>
-                <video id="ba-before-video" src="videos/real-estate-before.mp4" muted loop playsinline preload="auto"></video>
+                <video id="ba-before-video" src="videos/real-estate-before.mp4" muted loop playsinline preload="metadata"></video>
               </div>
 
               <div class="ba-panel is-after" id="ba-after-panel">
                 <div class="video-hud">
                   <span class="hud-pill" style="border-color:rgba(184,255,0,0.65);"><span class="rec-dot"></span> AFTER &bull; EDITED REEL</span>
                 </div>
-                <video id="ba-after-video" src="videos/real-estate-after.mp4" muted loop playsinline preload="auto"></video>
+                <video id="ba-after-video" src="videos/real-estate-after.mp4" muted loop playsinline preload="metadata"></video>
               </div>
             </div>
 
@@ -1728,8 +1732,8 @@
                 <span class="hud-pill">BEFORE</span>
                 <span class="hud-pill" style="border-color:rgba(184,255,0,0.7);">AFTER</span>
               </div>
-              <video id="ba-split-before" src="videos/real-estate-before.mp4" muted loop playsinline preload="auto"></video>
-              <video id="ba-split-after" class="ba-split-after" src="videos/real-estate-after.mp4" muted loop playsinline preload="auto"></video>
+              <video id="ba-split-before" src="videos/real-estate-before.mp4" muted loop playsinline preload="none"></video>
+              <video id="ba-split-after" class="ba-split-after" src="videos/real-estate-after.mp4" muted loop playsinline preload="none"></video>
               <div class="ba-divider-line" id="ba-divider-line" aria-hidden="true">
                 <span class="ba-divider-handle">&#8596;</span>
               </div>
@@ -2235,7 +2239,7 @@
             </div>
 
             <div class="card-video-wrap">
-              <video src="${item.src}" controls muted loop playsinline preload="auto"></video>
+              <video src="${item.src}" controls muted loop playsinline preload="metadata"></video>
               <span class="hover-hint">Full Box View</span>
             </div>
 
@@ -2257,8 +2261,37 @@
           vid.addEventListener('loadedmetadata', () => { if (vid.currentTime === 0) vid.currentTime = 0.4; }, { once: true });
           vid.addEventListener('mouseenter', () => { if (!reduceMotion && vid.paused) vid.play().catch(() => {}); });
           vid.addEventListener('mouseleave', () => { if (!vid.controls || vid.muted) vid.pause(); });
+          if (typeof lazyVideoObserver !== 'undefined') lazyVideoObserver.observe(vid);
         });
       }
+
+      /* Smart priority buffering: let Hero video & portrait finish first, then buffer visible videos */
+      let heroSettled = false;
+      const pendingLazyVideos = new Set();
+      const lazyVideoObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const v = entry.target;
+          if (heroSettled) {
+            v.preload = 'auto';
+            lazyVideoObserver.unobserve(v);
+          } else {
+            pendingLazyVideos.add(v);
+          }
+        });
+      }, { rootMargin: '550px' });
+
+      function releaseBelowFoldVideos() {
+        if (heroSettled) return;
+        heroSettled = true;
+        pendingLazyVideos.forEach((v) => {
+          v.preload = 'auto';
+          lazyVideoObserver.unobserve(v);
+        });
+        pendingLazyVideos.clear();
+      }
+      heroVideo.addEventListener('canplay', releaseBelowFoldVideos, { once: true });
+      setTimeout(releaseBelowFoldVideos, 800);
 
       renderFilters('all');
       renderPortfolio('all');
@@ -2432,6 +2465,8 @@
       const baBeforePanel = document.getElementById('ba-before-panel');
       const baBeforeVid = document.getElementById('ba-before-video');
       const baAfterVid = document.getElementById('ba-after-video');
+      lazyVideoObserver.observe(baBeforeVid);
+      lazyVideoObserver.observe(baAfterVid);
       baBeforeVid.addEventListener('loadedmetadata', () => { if (baBeforeVid.currentTime === 0) baBeforeVid.currentTime = 0.4; }, { once: true });
       baAfterVid.addEventListener('loadedmetadata', () => { if (baAfterVid.currentTime === 0) baAfterVid.currentTime = 0.4; }, { once: true });
       const baSplitBefore = document.getElementById('ba-split-before');
@@ -2474,6 +2509,10 @@
           if (baMode === 'split') {
             baSideView.style.display = 'none';
             baSplitView.style.display = 'block';
+            if (baSplitBefore.preload === 'none') {
+              baSplitBefore.preload = 'auto';
+              baSplitAfter.preload = 'auto';
+            }
           } else {
             baSplitView.style.display = 'none';
             baSideView.style.display = 'grid';
